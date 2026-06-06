@@ -1,0 +1,78 @@
+				Segnet-cityscapes-Pytorch
+------------------------------------------------------------------------------------------------------------
+				操作与注意
+------------------------------------------------------------------------------------------------------------
+步骤 1：环境
+	①RTX 4090 (24G) 或 RTX 3090 (24G)
+	②PyTorch 1.12 / 2.0 + Python 3.8 + CUDA 11.3
+
+步骤 2：数据集
+	① 创建项目目录
+	mkdir -p segnet-cityscapes/data
+
+	②上传 cityscapes.zip 
+	路径： /segnet-cityscapes/data/cityscapes.zip
+
+步骤 3：安装依赖
+	①pip install -r requirements.txt
+	②注意numpy<2.0
+
+步骤 4：解压数据集并开始训练
+	cd /root/autodl-tmp/segnet-cityscapes
+	# 运行训练 
+	python train.py --mode train
+
+	# 如果需要从 checkpoint 恢复训练
+	python train.py --mode train --resume ./checkpoints/checkpoint_epoch_50.pth
+	# 另开一个终端，实时监控
+	./monitor_training.sh
+
+	# 训练完成后，独立评估
+	python evaluate_metrics.py --model best_model_full.pth
+
+------------------------------------------------------------------------------------------------------------
+				文件结构
+segnet-cityscapes/
+├── data/
+│   ├── cityscapes.zip          # 下载好的数据集
+│   └── cityscapes/              # 解压后的目录
+│       ├── leftImg8bit/
+│       │   ├── train/
+│       │   ├── val/
+│       │   └── test/
+│       └── gtFine/
+│           ├── train/
+│           ├── val/
+│           └── test/
+├── checkpoints                  #运行时生成
+├── logs                              #运行时生成
+├── best_model.pth           #结果权重
+├── models/
+│   └── segnet.py                # SegNet 模型定义
+├── datasets/
+     ├──  cityscapes_fixed.py   ## 数据集加载器（运行版）
+│   └── cityscapes.py            # 数据集加载器
+├── utils/
+│   ├── metrics.py               # IoU 等评估指标
+│   └── transforms.py            # 数据增强
+├── train_simple_fixed.py       # 训练脚本（运行版）
+├── evaluate.py                  # 评估脚本
+├── config.py                    # 配置文件
+├── visualize.py                 #可视化预测结果
+├── finalize_training.sh         #结果保存脚本
+└── requirements.txt             # 依赖
+
+
+------------------------------------------------------------------------------------------------------------
+				效果提升
+使用完整 SegNet
+在 train_simple_fixed.py 中替换模型：
+python
+# 替换 SegNetLight 为完整版
+from models.segnet import SegNet  # 需要先确保 models/segnet.py 存在
+model = SegNet(num_classes=19).to(device)
+
+------------------------------------------------------------------------------------------------------------	
+				保存和分享结果
+# 3. 运行脚本 一键保存结果
+./finalize_training.sh
